@@ -38,11 +38,13 @@ LLM Council is a 3-stage deliberation system where multiple LLMs collaboratively
 - JSON-based conversation storage in `data/conversations/`
 - Each conversation: `{id, created_at, messages[]}`
 - Assistant messages contain: `{role, stage1, stage2, stage3}`
+- `delete_conversation(id)`: removes the conversation's JSON file, returns `False` if it did not exist
 - Note: metadata (label_to_model, aggregate_rankings) is NOT persisted to storage, only returned via API
 
 **`main.py`**
 - FastAPI app with CORS enabled for localhost:5173 and localhost:3000
 - POST `/api/conversations/{id}/message` returns metadata in addition to stages
+- DELETE `/api/conversations/{id}` deletes a conversation (404 if not found)
 - Metadata includes: label_to_model mapping and aggregate_rankings
 
 ### Frontend Structure (`frontend/src/`)
@@ -50,7 +52,13 @@ LLM Council is a 3-stage deliberation system where multiple LLMs collaboratively
 **`App.jsx`**
 - Main orchestration: manages conversations list and current conversation
 - Handles message sending and metadata storage
+- `handleDeleteConversation(id)`: calls the DELETE API, removes the conversation from state, and clears the current view if the deleted conversation was open
 - Important: metadata is stored in the UI state for display but not persisted to backend JSON
+
+**`components/Sidebar.jsx`**
+- Lists conversations and hosts the "+ New Conversation" button
+- Each conversation row has a delete (**✕**) button that calls `onDeleteConversation(id)` after a `window.confirm`, and uses `stopPropagation` so clicking it does not also select the conversation
+- The delete button is always visible (`opacity: 0.6`, brightening to solid red on hover); an earlier hover-only version (`opacity: 0`) was not discoverable
 
 **`components/ChatInterface.jsx`**
 - Multiline textarea (3 rows, resizable)
@@ -77,6 +85,13 @@ LLM Council is a 3-stage deliberation system where multiple LLMs collaboratively
 - Primary color: #4a90e2 (blue)
 - Global markdown styling in `index.css` with `.markdown-content` class
 - 12px padding on all markdown content to prevent cluttered appearance
+
+**Layout robustness (flexbox)**
+- `.app` is a flex row: `.sidebar` (fixed 260px) + `.chat-interface` (`flex: 1`)
+- `.sidebar` must keep `flex-shrink: 0` so wide chat content never collapses it (this was a real bug — the sidebar disappeared when a message contained a wide code block)
+- `.chat-interface` needs `min-width: 0` (classic flexbox fix) so it can shrink instead of pushing the layout wider than the viewport; `.messages-container` uses `overflow-x: hidden`
+- Wide markdown content (`<pre>`/code, long tokens) wraps via `white-space: pre-wrap` + `overflow-wrap: anywhere` in `index.css` so nothing is cut off
+- User question box and assistant/council stage boxes are both full-width so their edges align (the user box previously had `max-width: 80%`, which misaligned it)
 
 ## Key Design Decisions
 
@@ -123,7 +138,9 @@ All backend modules use relative imports (e.g., `from .config import ...`) not a
 All ReactMarkdown components must be wrapped in `<div className="markdown-content">` for proper spacing. This class is defined globally in `index.css`.
 
 ### Model Configuration
-Models are hardcoded in `backend/config.py`. Chairman can be same or different from council members. The current default is Gemini as chairman per user preference.
+Models are hardcoded in `backend/config.py`. Chairman can be same or different from council members. The current default is Gemini as chairman per user preference (`google/gemini-3.1-pro-preview`), with a council of `openai/gpt-5.1`, `google/gemini-3.1-pro-preview`, `anthropic/claude-sonnet-4.5`, and `x-ai/grok-4.5`.
+
+**OpenRouter slugs go stale.** These identifiers change as providers release new versions; an outdated slug returns `404 Not Found` from OpenRouter (this is what caused Stage 3 to show "Error: Unable to generate final synthesis" when the chairman slug was invalid). Verify against the live catalog at https://openrouter.ai/models (or `GET https://openrouter.ai/api/v1/models`) before updating.
 
 ## Common Gotchas
 
@@ -131,6 +148,8 @@ Models are hardcoded in `backend/config.py`. Chairman can be same or different f
 2. **CORS Issues**: Frontend must match allowed origins in `main.py` CORS middleware
 3. **Ranking Parse Failures**: If models don't follow format, fallback regex extracts any "Response X" patterns in order
 4. **Missing Metadata**: Metadata is ephemeral (not persisted), only available in API responses
+5. **Model 404s**: A `404 Not Found` when querying OpenRouter means the model slug in `backend/config.py` is stale — update it against https://openrouter.ai/models
+6. **Sidebar collapsing / content cut off**: Symptoms of the flexbox layout regressing — keep `flex-shrink: 0` on `.sidebar` and `min-width: 0` on `.chat-interface` (see Layout robustness above)
 
 ## Future Enhancement Ideas
 

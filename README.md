@@ -49,13 +49,26 @@ Edit `backend/config.py` to customize the council:
 ```python
 COUNCIL_MODELS = [
     "openai/gpt-5.1",
-    "google/gemini-3-pro-preview",
+    "google/gemini-3.1-pro-preview",
     "anthropic/claude-sonnet-4.5",
-    "x-ai/grok-4",
+    "x-ai/grok-4.5",
 ]
 
-CHAIRMAN_MODEL = "google/gemini-3-pro-preview"
+CHAIRMAN_MODEL = "google/gemini-3.1-pro-preview"
 ```
+
+> **Note:** OpenRouter model slugs change over time. If you see `404 Not Found`
+> errors in the backend log, the model identifier is no longer valid — check the
+> current catalog at [openrouter.ai/models](https://openrouter.ai/models) and
+> update `backend/config.py` accordingly.
+
+## Managing Conversations
+
+- Conversations are listed in the left sidebar and persist as JSON files in
+  `data/conversations/`.
+- To delete a conversation you no longer need, hover over it in the sidebar and
+  click the **✕** button on the right, then confirm. This removes it from the
+  list and deletes its file from disk.
 
 ## Running the Application
 
