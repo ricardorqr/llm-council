@@ -2,6 +2,13 @@
 
 ![llmcouncil](header.jpg)
 
+> **Note:** This is a fork of [karpathy/llm-council](https://github.com/karpathy/llm-council).
+> It is no longer Andrej Karpathy's project — this fork is maintained
+> independently. We give it regular maintenance and have fixed a number of
+> issues (updated OpenRouter model slugs, layout/sidebar fixes, conversation
+> delete, and more). See the [Maintenance & fixes](#maintenance--fixes) section
+> below.
+
 The idea of this repo is that instead of asking a question to your favorite LLM provider (e.g. OpenAI GPT 5.1, Google Gemini 3.0 Pro, Anthropic Claude Sonnet 4.5, xAI Grok 4, eg.c), you can group them into your "LLM Council". This repo is a simple, local web app that essentially looks like ChatGPT except it uses OpenRouter to send your query to multiple LLMs, it then asks them to review and rank each other's work, and finally a Chairman LLM produces the final response.
 
 In a bit more detail, here is what happens when you submit a query:
@@ -10,9 +17,20 @@ In a bit more detail, here is what happens when you submit a query:
 2. **Stage 2: Review**. Each individual LLM is given the responses of the other LLMs. Under the hood, the LLM identities are anonymized so that the LLM can't play favorites when judging their outputs. The LLM is asked to rank them in accuracy and insight.
 3. **Stage 3: Final response**. The designated Chairman of the LLM Council takes all of the model's responses and compiles them into a single final answer that is presented to the user.
 
-## Vibe Code Alert
+## Origin & Vibe Code Alert
 
-This project was 99% vibe coded as a fun Saturday hack because I wanted to explore and evaluate a number of LLMs side by side in the process of [reading books together with LLMs](https://x.com/karpathy/status/1990577951671509438). It's nice and useful to see multiple responses side by side, and also the cross-opinions of all LLMs on each other's outputs. I'm not going to support it in any way, it's provided here as is for other people's inspiration and I don't intend to improve it. Code is ephemeral now and libraries are over, ask your LLM to change it in whatever way you like.
+The original project was 99% vibe coded by Andrej Karpathy as a fun Saturday hack to explore and evaluate a number of LLMs side by side in the process of [reading books together with LLMs](https://x.com/karpathy/status/1990577951671509438). It's nice and useful to see multiple responses side by side, and also the cross-opinions of all LLMs on each other's outputs. The upstream repo was provided as-is, for inspiration, and is not maintained by its original author.
+
+**This fork is different:** we actively maintain it. We keep the model configuration current, fix bugs, and add small quality-of-life features. Contributions and issues are welcome.
+
+## Maintenance & fixes
+
+Changes made in this fork on top of upstream:
+
+- **Fixed stale OpenRouter model slugs** that returned `404 Not Found` (e.g. the invalid chairman model caused Stage 3 to show "Error: Unable to generate final synthesis"). Council now defaults to `openai/gpt-5.1`, `google/gemini-3.1-pro-preview`, `anthropic/claude-sonnet-4.5`, and `x-ai/grok-4.5`.
+- **Fixed the sidebar disappearing** when a message contained wide content (flexbox `flex-shrink: 0` / `min-width: 0` fixes).
+- **Fixed content being cut off** — wide markdown/code blocks now wrap to fit the screen, and the question box aligns with the council answer box.
+- **Added conversation delete** — hover over a conversation in the sidebar and click the **✕** to remove it (see [Managing Conversations](#managing-conversations)).
 
 ## Setup
 
