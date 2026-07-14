@@ -54,6 +54,7 @@
 }
 
 .user-message .message-content {
+  position: relative;
   background: #f0f7ff;
   padding: 16px;
   border-radius: 8px;
